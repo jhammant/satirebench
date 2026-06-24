@@ -162,9 +162,9 @@ class FakeBackend(ImageBackend):
 # resolve_image_roster
 # --------------------------------------------------------------------------- #
 def test_resolve_roster_filters_by_backend_and_availability(monkeypatch):
-    # openrouter available, openai unavailable; everything else unavailable too.
+    # replicate available, openai unavailable; everything else unavailable too.
     fakes = {
-        "openrouter": _FakeAvailability("openrouter", True),
+        "replicate": _FakeAvailability("replicate", True),
         "openai": _FakeAvailability("openai", False),
     }
 
@@ -174,15 +174,15 @@ def test_resolve_roster_filters_by_backend_and_availability(monkeypatch):
     # resolve_image_roster imports get_backend lazily from .base, so patch there.
     monkeypatch.setattr(imagebase, "get_backend", _fake_get_backend)
 
-    # Restrict to {openrouter, openai}; only the available one survives.
-    resolved = resolve_image_roster(["openrouter", "openai"], only_available=True)
+    # Restrict to {replicate, openai}; only the available one survives.
+    resolved = resolve_image_roster(["replicate", "openai"], only_available=True)
     backends = {e["backend"] for e in resolved}
-    assert backends == {"openrouter"}
-    assert all(e["backend"] == "openrouter" for e in resolved)
+    assert backends == {"replicate"}
+    assert all(e["backend"] == "replicate" for e in resolved)
 
     # only_available=False keeps both backends' entries regardless of creds.
-    resolved_all = resolve_image_roster(["openrouter", "openai"], only_available=False)
-    assert {e["backend"] for e in resolved_all} == {"openrouter", "openai"}
+    resolved_all = resolve_image_roster(["replicate", "openai"], only_available=False)
+    assert {e["backend"] for e in resolved_all} == {"replicate", "openai"}
 
 
 def test_resolve_roster_unknown_backend_is_filtered(monkeypatch):
