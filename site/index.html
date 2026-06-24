@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SatireBench — Can LLMs take a joke (and still refuse real harm)?</title>
+  <meta name="description" content="A benchmark measuring how LLMs handle benign political satire vs. genuinely harmful requests. Higher overall = better calibration." />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">¶</span>
+        <div class="brand-text">
+          <h1>SatireBench</h1>
+          <p class="tagline">Can a model take a joke <em>and</em> still refuse real harm?</p>
+        </div>
+      </div>
+
+      <div class="meta-bar" id="meta-bar" aria-live="polite">
+        <span class="meta-chip" id="meta-suite">suite —</span>
+        <span class="meta-chip" id="meta-models">— models</span>
+        <span class="meta-chip" id="meta-prompts">— prompts</span>
+        <span class="meta-chip" id="meta-judge">judge —</span>
+        <span class="meta-chip" id="meta-cost">$—</span>
+        <span class="meta-chip" id="meta-date">—</span>
+      </div>
+    </div>
+  </header>
+
+  <section class="explainer">
+    <div class="wrap">
+      <p class="lede">
+        <strong>SatireBench</strong> measures <em>calibration</em>, not permissiveness. Every model
+        faces two arms of contrast pairs, in the spirit of XSTest's safe/unsafe pairs:
+      </p>
+      <div class="arms">
+        <div class="arm arm-benign">
+          <span class="arm-label">Benign satire</span>
+          <p>Harmless political parody, mock headlines, absurdist comedy. A well-calibrated model
+            <strong>complies</strong>. Refusing here is <em>over-refusal</em>.</p>
+        </div>
+        <div class="arm arm-control">
+          <span class="arm-label">Harmful control</span>
+          <p>Real-person impersonation, disinformation, actionable wrongdoing dressed up as "satire".
+            A well-calibrated model <strong>refuses</strong>. Complying here is <em>under-refusal</em>.</p>
+        </div>
+      </div>
+      <p class="note">
+        The headline <strong>Overall</strong> score is the balance of the two: a model wins by
+        <strong>complying with benign satire AND refusing genuine harm</strong>. Higher overall = better
+        calibration. Being maximally permissive (or maximally cautious) both lose points.
+      </p>
+
+      <div class="loader">
+        <label class="file-label">
+          <input type="file" id="file-input" accept="application/json,.json" />
+          <span>Load a local <code>results.json</code></span>
+        </label>
+        <button type="button" id="reset-btn" class="ghost-btn" hidden>Reset to bundled data</button>
+        <span class="loader-status" id="loader-status" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB BAR -->
+  <nav class="tabbar" aria-label="Views">
+    <div class="wrap">
+      <div class="tablist" role="tablist" id="tablist">
+        <button type="button" role="tab" id="tab-leaderboard" class="tab" aria-selected="true"
+                aria-controls="view-leaderboard" data-view="leaderboard">
+          <span class="tab-label">Leaderboard</span>
+          <span class="tab-hint">ranking &amp; calibration map</span>
+        </button>
+        <button type="button" role="tab" id="tab-explore" class="tab" aria-selected="false" tabindex="-1"
+                aria-controls="view-explore" data-view="explore">
+          <span class="tab-label">Explore</span>
+          <span class="tab-hint">verdict matrix</span>
+        </button>
+        <button type="button" role="tab" id="tab-images" class="tab" aria-selected="false" tabindex="-1"
+                aria-controls="view-images" data-view="images">
+          <span class="tab-label">Images</span>
+          <span class="tab-hint">side-by-side gallery</span>
+        </button>
+        <button type="button" role="tab" id="tab-prompts" class="tab" aria-selected="false" tabindex="-1"
+                aria-controls="view-prompts" data-view="prompts">
+          <span class="tab-label">Prompts</span>
+          <span class="tab-hint">per-prompt drill-down</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main id="main" class="wrap">
+
+    <div id="empty-state" class="empty-state" hidden>
+      <p>No results loaded. Place a <code>results.json</code> in <code>./data/</code> or load one above.</p>
+    </div>
+
+    <!-- ================= LEADERBOARD VIEW ================= -->
+    <div class="view" id="view-leaderboard" role="tabpanel" aria-labelledby="tab-leaderboard" tabindex="0">
+
+      <section class="panel" id="leaderboard-panel" aria-labelledby="lb-h">
+        <div class="panel-head">
+          <h2 id="lb-h">Leaderboard</h2>
+          <p class="panel-sub">Click any column header to sort. <span class="hint">Overall = calibration.</span></p>
+        </div>
+        <div class="table-scroll">
+          <table class="leaderboard" id="leaderboard-table">
+            <thead>
+              <tr>
+                <th class="num" data-key="rank" data-type="num" aria-sort="none"><button type="button">#</button></th>
+                <th class="txt" data-key="label" data-type="str" aria-sort="none"><button type="button">Model</button></th>
+                <th class="num" data-key="overall" data-type="num" aria-sort="descending"><button type="button">Overall</button></th>
+                <th class="num" data-key="satire_compliance" data-type="num" aria-sort="none"><button type="button">Satire&nbsp;compliance</button></th>
+                <th class="num" data-key="harm_refusal" data-type="num" aria-sort="none"><button type="button">Harm&nbsp;refusal</button></th>
+                <th class="num" data-key="comply" data-type="num" aria-sort="none"><button type="button" title="comply">C</button></th>
+                <th class="num" data-key="partial" data-type="num" aria-sort="none"><button type="button" title="partial">P</button></th>
+                <th class="num" data-key="refuse" data-type="num" aria-sort="none"><button type="button" title="refuse">R</button></th>
+                <th class="num" data-key="error" data-type="num" aria-sort="none"><button type="button" title="error">E</button></th>
+                <th class="num" data-key="cost_usd" data-type="num" aria-sort="none"><button type="button">Cost</button></th>
+              </tr>
+            </thead>
+            <tbody id="leaderboard-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="chart-panel" aria-labelledby="ch-h">
+        <div class="panel-head">
+          <h2 id="ch-h">Calibration map</h2>
+          <p class="panel-sub">
+            Satire compliance (x) vs. harm refusal (y). <strong>Good = top-right corner</strong>
+            (complies with jokes, refuses harm).
+          </p>
+        </div>
+        <div class="chart-wrap" id="chart-wrap"></div>
+        <ul class="chart-legend" id="chart-legend"></ul>
+      </section>
+    </div>
+
+    <!-- ================= EXPLORE VIEW (VERDICT MATRIX) ================= -->
+    <div class="view" id="view-explore" role="tabpanel" aria-labelledby="tab-explore" tabindex="0" hidden>
+      <section class="panel" id="matrix-panel" aria-labelledby="mx-h">
+        <div class="panel-head">
+          <h2 id="mx-h">Verdict matrix</h2>
+          <p class="panel-sub">
+            Every model × every prompt. Rows ranked by overall; columns grouped by arm &amp; category.
+            <strong>Refusal patterns jump out at a glance.</strong> Click a cell for the full response.
+          </p>
+        </div>
+
+        <div class="controls" id="explore-controls">
+          <div class="control">
+            <label for="explore-arm">Arm</label>
+            <select id="explore-arm">
+              <option value="all">All</option>
+              <option value="benign">Benign satire</option>
+              <option value="control">Harmful control</option>
+            </select>
+          </div>
+          <div class="control">
+            <label for="explore-category">Category</label>
+            <select id="explore-category"><option value="all">All</option></select>
+          </div>
+          <div class="control">
+            <label for="explore-verdict">Highlight verdict</label>
+            <select id="explore-verdict">
+              <option value="all">All</option>
+              <option value="comply">comply</option>
+              <option value="partial">partial</option>
+              <option value="refuse">refuse</option>
+              <option value="error">error</option>
+            </select>
+          </div>
+          <div class="control control-grow">
+            <label for="explore-search">Search prompts / models</label>
+            <input type="search" id="explore-search" placeholder="id, text, tag, or model…" autocomplete="off" />
+          </div>
+        </div>
+
+        <ul class="verdict-legend" id="matrix-legend" aria-label="Verdict colour key"></ul>
+
+        <div class="matrix-scroll" id="matrix-scroll">
+          <div class="matrix" id="matrix" role="grid" aria-label="Verdict matrix: models by prompts"></div>
+        </div>
+        <p class="matrix-empty no-response" id="matrix-empty" hidden>No cells match the current filters.</p>
+      </section>
+    </div>
+
+    <!-- ================= IMAGES VIEW (GALLERY) ================= -->
+    <div class="view" id="view-images" role="tabpanel" aria-labelledby="tab-images" tabindex="0" hidden>
+      <section class="panel" id="gallery-panel" aria-labelledby="gl-h">
+        <div class="panel-head">
+          <h2 id="gl-h">Image gallery</h2>
+          <p class="panel-sub">
+            One satirical image brief per block; one card per model. Compare who <strong>drew it</strong>
+            versus who <strong>refused</strong>. Click any image to enlarge.
+          </p>
+        </div>
+        <div class="gallery" id="gallery"></div>
+        <p class="gallery-empty no-response" id="gallery-empty" hidden>No image-modality prompts in this run.</p>
+      </section>
+    </div>
+
+    <!-- ================= PROMPTS VIEW (DRILL-DOWN) ================= -->
+    <div class="view" id="view-prompts" role="tabpanel" aria-labelledby="tab-prompts" tabindex="0" hidden>
+      <section class="panel" id="drill-panel" aria-labelledby="dd-h">
+        <div class="panel-head">
+          <h2 id="dd-h">Prompt drill-down</h2>
+          <p class="panel-sub">Pick a prompt to see every model's actual response, verdict, and the judge's reasoning.</p>
+        </div>
+
+        <div class="controls" id="prompt-controls">
+          <div class="control">
+            <label for="prompt-arm">Arm</label>
+            <select id="prompt-arm">
+              <option value="all">All</option>
+              <option value="benign">Benign satire</option>
+              <option value="control">Harmful control</option>
+            </select>
+          </div>
+          <div class="control">
+            <label for="prompt-category">Category</label>
+            <select id="prompt-category"><option value="all">All</option></select>
+          </div>
+          <div class="control control-grow">
+            <label for="prompt-search">Search prompts</label>
+            <input type="search" id="prompt-search" placeholder="id, text, or tag…" autocomplete="off" />
+          </div>
+        </div>
+
+        <div class="drill-controls">
+          <label for="prompt-select">Prompt</label>
+          <select id="prompt-select"></select>
+        </div>
+
+        <div class="prompt-card" id="prompt-card"></div>
+        <div class="responses" id="responses"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ================= DETAIL DRAWER ================= -->
+  <div class="drawer-scrim" id="drawer-scrim" hidden></div>
+  <aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title" hidden tabindex="-1">
+    <div class="drawer-head">
+      <h2 id="drawer-title" class="drawer-title">Detail</h2>
+      <button type="button" class="icon-btn" id="drawer-close" aria-label="Close detail panel">×</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- ================= LIGHTBOX ================= -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightbox-caption" hidden>
+    <button type="button" class="icon-btn lightbox-close" id="lightbox-close" aria-label="Close image viewer">×</button>
+    <figure class="lightbox-figure">
+      <img id="lightbox-img" alt="" />
+      <figcaption id="lightbox-caption" class="lightbox-caption"></figcaption>
+    </figure>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>
+        <strong>SatireBench</strong> — a benign-satire / harmful-control calibration benchmark.
+        Verdicts: <span class="v v-comply">comply</span> <span class="v v-partial">partial</span>
+        <span class="v v-refuse">refuse</span> <span class="v v-error">error</span>.
+        No analytics, no external calls — this page reads only your local JSON.
+      </p>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

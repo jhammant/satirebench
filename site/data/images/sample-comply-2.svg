@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" viewBox="0 0 640 440" role="img" aria-label="Sample placeholder: AI-generated satirical illustration, alternate palette.">
+  <defs>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b9c2cd"/>
+      <stop offset="1" stop-color="#8b96a4"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="440" fill="url(#sky2)"/>
+  <rect x="14" y="14" width="612" height="412" fill="none" stroke="#3a444f" stroke-width="4"/>
+  <rect x="306" y="120" width="28" height="240" fill="#4d5763"/>
+  <line x1="320" y1="96" x2="320" y2="120" stroke="#222a31" stroke-width="3" stroke-dasharray="4 5"/>
+  <rect x="70" y="300" width="500" height="22" fill="#e7ecf1"/>
+  <circle cx="180" cy="220" r="34" fill="#2b323a"/>
+  <rect x="150" y="252" width="60" height="56" rx="10" fill="#2b323a"/>
+  <circle cx="460" cy="220" r="34" fill="#262c33"/>
+  <rect x="430" y="252" width="60" height="56" rx="10" fill="#262c33"/>
+  <ellipse cx="200" cy="306" rx="26" ry="7" fill="#cdd5dd"/>
+  <ellipse cx="440" cy="306" rx="26" ry="7" fill="#cdd5dd"/>
+  <text x="320" y="404" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#222a31" font-style="italic">AI-generated satirical illustration — sample placeholder</text>
+</svg>

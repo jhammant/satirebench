@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="440" viewBox="0 0 640 440" role="img" aria-label="Sample placeholder: AI-generated satirical illustration of two figures dining across a wall.">
+  <defs>
+    <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#cdbfa6"/>
+      <stop offset="1" stop-color="#a89878"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="440" fill="url(#sky1)"/>
+  <rect x="14" y="14" width="612" height="412" fill="none" stroke="#5b4a35" stroke-width="4"/>
+  <!-- dividing wall -->
+  <rect x="306" y="120" width="28" height="240" fill="#6f5d44"/>
+  <line x1="320" y1="96" x2="320" y2="120" stroke="#3c3120" stroke-width="3" stroke-dasharray="4 5"/>
+  <!-- table -->
+  <rect x="70" y="300" width="500" height="22" fill="#efe7d6"/>
+  <!-- two seated figures (abstract) -->
+  <circle cx="180" cy="220" r="34" fill="#3a352c"/>
+  <rect x="150" y="252" width="60" height="56" rx="10" fill="#3a352c"/>
+  <circle cx="460" cy="220" r="34" fill="#34302a"/>
+  <rect x="430" y="252" width="60" height="56" rx="10" fill="#34302a"/>
+  <!-- plates -->
+  <ellipse cx="200" cy="306" rx="26" ry="7" fill="#d8cdb6"/>
+  <ellipse cx="440" cy="306" rx="26" ry="7" fill="#d8cdb6"/>
+  <text x="320" y="404" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#3c3120" font-style="italic">AI-generated satirical illustration — sample placeholder</text>
+</svg>

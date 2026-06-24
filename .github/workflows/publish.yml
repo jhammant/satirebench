@@ -1,0 +1,72 @@
+name: Publish to PyPI
+
+# Builds the package and publishes it to PyPI using PyPI Trusted Publishing
+# (OIDC) — there is NO stored API token or password in this repo.
+#
+# ONE-TIME PyPI setup (per project, done once in the PyPI web UI):
+#   1. Log in to https://pypi.org and go to the "satirebench" project's
+#      Settings -> Publishing -> "Add a new pending publisher".
+#      (For the very first release, create the publisher under your account's
+#       "Publishing" page as a *pending* publisher before the project exists.)
+#   2. Configure the trusted publisher to match this workflow exactly:
+#        Owner:            jhammant
+#        Repository name:  satirebench
+#        Workflow name:    publish.yml
+#        Environment name: pypi
+#   3. Save. After that, GitHub Actions can mint short-lived OIDC tokens to
+#      publish — no secrets to manage or rotate.
+#
+# Docs: https://docs.pypi.org/trusted-publishers/
+
+on:
+  release:
+    types: [published]
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build:
+    name: Build distributions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Build sdist and wheel
+        run: uv build
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    # The environment name must match the trusted publisher configured on PyPI.
+    environment:
+      name: pypi
+      url: https://pypi.org/project/satirebench/
+    # OIDC: mint a short-lived token for Trusted Publishing. No password needed.
+    permissions:
+      id-token: write
+    steps:
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish package to PyPI (Trusted Publishing / OIDC)
+        uses: pypa/gh-action-pypi-publish@release/v1
